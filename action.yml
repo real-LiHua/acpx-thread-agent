@@ -1,0 +1,173 @@
+name: ACPX Issue/PR Agent
+description: Run acpx against issue/PR events and comments, then post the result back to the thread.
+author: real-LiHua
+
+inputs:
+  agent:
+    description: Agent name for acpx. Defaults to the AGENT environment variable.
+    required: false
+    default: ''
+  github-token:
+    description: GitHub token used to post comments. Defaults to github.token.
+    required: false
+    default: ${{ github.token }}
+  acpx-version:
+    description: acpx npm version to install.
+    required: false
+    default: latest
+  prompt:
+    description: Optional custom prompt. If empty, a default prompt containing issue context is used.
+    required: false
+    default: ''
+  acpx-args:
+    description: Extra arguments passed to acpx before the agent name.
+    required: false
+    default: '--approve-all --non-interactive-permissions fail --format quiet'
+  install-node:
+    description: Whether to install Node.js 22 before running acpx.
+    required: false
+    default: 'true'
+  ignore-bots:
+    description: Ignore events triggered by bot accounts. github-actions[bot] is always ignored.
+    required: false
+    default: 'true'
+
+runs:
+  using: composite
+  steps:
+    - name: Setup Node.js
+      if: inputs.install-node == 'true'
+      uses: actions/setup-node@v4
+      with:
+        node-version: '22'
+
+    - name: Install acpx
+      shell: bash
+      env:
+        ACPX_VERSION: ${{ inputs.acpx-version }}
+      run: |
+        set -euo pipefail
+        npm install -g "acpx@${ACPX_VERSION}"
+        acpx --version
+
+    - name: Run acpx and comment
+      shell: bash
+      env:
+        INPUT_AGENT: ${{ inputs.agent }}
+        INPUT_PROMPT: ${{ inputs.prompt }}
+        INPUT_ACPX_ARGS: ${{ inputs.acpx-args }}
+        GH_TOKEN: ${{ inputs.github-token }}
+        GITHUB_TOKEN: ${{ inputs.github-token }}
+        ISSUE_NUMBER: ${{ github.event.issue.number || github.event.pull_request.number }}
+        ISSUE_TITLE: ${{ github.event.issue.title || github.event.pull_request.title }}
+        ISSUE_BODY: ${{ github.event.issue.body || github.event.pull_request.body }}
+        ISSUE_URL: ${{ github.event.issue.html_url || github.event.pull_request.html_url }}
+        COMMENT_BODY: ${{ github.event.comment.body || github.event.review.body }}
+        COMMENT_URL: ${{ github.event.comment.html_url || github.event.review.html_url }}
+        IS_PULL_REQUEST: ${{ github.event.issue.pull_request != null || github.event.pull_request != null }}
+        EVENT_NAME: ${{ github.event_name }}
+        EVENT_ACTION: ${{ github.event.action }}
+        REPOSITORY: ${{ github.repository }}
+        ACTOR: ${{ github.actor }}
+        ACTOR_TYPE: ${{ github.event.sender.type }}
+        INPUT_IGNORE_BOTS: ${{ inputs.ignore-bots }}
+      run: |
+        set -euo pipefail
+
+        IGNORE_BOTS="${INPUT_IGNORE_BOTS:-true}"
+        ACTOR_TYPE="${ACTOR_TYPE:-}"
+        if [ "${ACTOR}" = "github-actions[bot]" ]; then
+          echo "Ignoring event from github-actions[bot]."
+          exit 0
+        fi
+        if [ "${IGNORE_BOTS}" = "true" ] && [ "${ACTOR_TYPE}" = "Bot" ]; then
+          echo "Ignoring event from bot account: ${ACTOR}"
+          exit 0
+        fi
+
+        AGENT="${INPUT_AGENT:-${AGENT:-}}"
+        if [ -z "${AGENT}" ]; then
+          echo "::error::Agent is required. Set the 'agent' input or the AGENT environment variable/secret."
+          exit 1
+        fi
+
+        if [ -z "${ISSUE_NUMBER:-}" ] || [ -z "${ISSUE_URL:-}" ]; then
+          echo "::error::This action requires an issue or pull request event payload."
+          exit 1
+        fi
+
+        ISSUE_BODY="${ISSUE_BODY:-"(no body)"}"
+        COMMENT_BODY="${COMMENT_BODY:-}"
+        COMMENT_URL="${COMMENT_URL:-}"
+        IS_PULL_REQUEST="${IS_PULL_REQUEST:-false}"
+        THREAD_KIND="issue"
+        if [ "${IS_PULL_REQUEST}" = "true" ]; then
+          THREAD_KIND="pull request"
+        fi
+
+        if [ -n "${INPUT_PROMPT}" ]; then
+          PROMPT="${INPUT_PROMPT}"
+        else
+          {
+            echo "You are an AI assistant responding to a GitHub ${THREAD_KIND} event."
+            echo
+            echo "## Context"
+            echo "- Repository: ${REPOSITORY}"
+            echo "- Event: ${EVENT_NAME}${EVENT_ACTION:+.${EVENT_ACTION}}"
+            echo "- ${THREAD_KIND^}: #${ISSUE_NUMBER} — ${ISSUE_TITLE}"
+            echo "- URL: ${ISSUE_URL}"
+            echo
+            echo "## ${THREAD_KIND^} body"
+            echo "${ISSUE_BODY}"
+            if [ -n "${COMMENT_BODY}" ]; then
+              echo
+              echo "## Trigger comment"
+              echo "- URL: ${COMMENT_URL:-"(not provided)"}"
+              echo
+              echo "### Comment body"
+              echo "${COMMENT_BODY}"
+            fi
+            echo
+            echo "## Instructions"
+            echo "- You are running in the checked-out repository. The \`gh\` CLI is available and authenticated."
+            echo "- Read the ${THREAD_KIND} and any trigger comment carefully, then determine the requested action or question."
+            echo "- Gather additional context when useful: inspect repository files, or use \`gh issue view\`, \`gh pr view\`, \`gh pr diff\`, \`gh api\`, etc."
+            echo "- If code changes are needed, create a new branch from the appropriate base branch, commit changes there, and open a pull request (for example with \`gh pr create\`). Never commit or push directly to \`main\`, \`master\`, or the repository default branch."
+            echo "- Be accurate and specific. Do not fabricate details; if information is missing, state assumptions or ask concise clarifying questions."
+            echo "- For bug reports, focus on likely cause, reproduction clues, and concrete next steps."
+            echo "- For questions or requests, provide a clear, actionable answer."
+            echo "- For PR feedback, address the requested point directly and reference files, lines, or commands when relevant."
+            echo "- Write the response as GitHub-flavored Markdown suitable for posting directly as a ${THREAD_KIND} comment."
+            echo "- Be helpful and concise; avoid unnecessary filler."
+          } > /tmp/acpx-action-prompt.txt
+          PROMPT=""
+        fi
+
+        set +e
+        if [ -n "${PROMPT}" ]; then
+          RESPONSE=$(acpx ${INPUT_ACPX_ARGS} "${AGENT}" exec "$PROMPT" 2>&1)
+          STATUS=$?
+        else
+          RESPONSE=$(acpx ${INPUT_ACPX_ARGS} "${AGENT}" exec -f /tmp/acpx-action-prompt.txt 2>&1)
+          STATUS=$?
+        fi
+        set -e
+
+        if [ $STATUS -ne 0 ]; then
+          {
+            echo "acpx failed with exit code ${STATUS}."
+            echo
+            echo '```text'
+            printf '%s\n' "$RESPONSE"
+            echo '```'
+          } > /tmp/acpx-action-comment.md
+          gh issue comment "${ISSUE_NUMBER}" --repo "${REPOSITORY}" --body-file /tmp/acpx-action-comment.md
+          exit $STATUS
+        fi
+
+        if [ -z "$(printf '%s' "$RESPONSE" | tr -d '[:space:]')" ]; then
+          RESPONSE="_acpx completed but returned no output._"
+        fi
+
+        printf '%s\n' "$RESPONSE" > /tmp/acpx-action-comment.md
+        gh issue comment "${ISSUE_NUMBER}" --repo "${REPOSITORY}" --body-file /tmp/acpx-action-comment.md

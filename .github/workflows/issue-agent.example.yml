@@ -1,0 +1,35 @@
+name: Issue/PR Agent Example
+
+on:
+  issues:
+    types: [opened]
+  issue_comment:
+    types: [created]
+  pull_request:
+    types: [opened]
+  pull_request_review_comment:
+    types: [created]
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+
+jobs:
+  acpx:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run ACPX agent
+        uses: real-LiHua/acpx-action@main
+        env:
+          # AGENT can be provided as a secret or variable; input.agent takes precedence if set.
+          AGENT: ${{ secrets.AGENT }}
+          # Pass through credentials required by the selected agent/runtime as needed.
+          # OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          # ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        with:
+          github-token: ${{ github.token }}
+          # agent: codex
+          # acpx-args: '--approve-all --non-interactive-permissions fail --format quiet'
