@@ -44,22 +44,20 @@ See [acpx agent docs](https://github.com/openclaw/acpx/tree/main/agents) for wir
 
 | AGENT | ENV | DOC URL |
 | --- | --- | --- |
-| `pi` | `PI_ACP_PI_COMMAND` (optional) | https://github.com/badlogic/pi-mono/tree/main/packages/pi-acp |
-| `openclaw` | - | https://github.com/openclaw/openclaw |
-| `codex` | - (upstream/adapter auth) | https://developers.openai.com/codex/cli/ |
-| `claude` | `ACPX_CLAUDE_INCLUDE_USER_SETTINGS`, `CLAUDE_CODE_EXECUTABLE` (optional) | https://code.claude.com/docs/en/authentication |
-| `gemini` | - (Gemini CLI auth/env) | https://github.com/google-gemini/gemini-cli/blob/main/docs/get-started/authentication.md |
-| `cursor` | - | https://cursor.com/docs/cli/acp |
-| `copilot` | - (Copilot CLI auth/env) | https://docs.github.com/en/copilot/how-tos/set-up/install-copilot-cli |
 | `ante` | - | https://ante.dev/ |
 | `antigravity` | `GEMINI_HOME`, `AGY_ACP_FORCE_FILE_STORAGE` | https://github.com/agentclientprotocol/registry/blob/main/antigravity-acp/agent.json |
+| `claude` | `ACPX_CLAUDE_INCLUDE_USER_SETTINGS`, `CLAUDE_CODE_EXECUTABLE` (optional) | https://code.claude.com/docs/en/authentication |
+| `codex` | - (upstream/adapter auth) | https://developers.openai.com/codex/cli/ |
+| `copilot` | - (Copilot CLI auth/env) | https://docs.github.com/en/copilot/how-tos/set-up/install-copilot-cli |
+| `cursor` | - | https://cursor.com/docs/cli/acp |
 | `deepseek-harness` | `DSH_HOME` | https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/acp/acp/README.md |
 | `devin` | `ACPX_DEVIN_WINDSURF_VERSION` (optional) | https://docs.devin.ai/cli/index |
 | `droid` | - | https://docs.factory.ai/reference/cli-reference |
 | `fast-agent` | - (fast-agent env/config) | https://fast-agent.ai/acp |
 | `fx` | - (fx provider auth/config) | https://fx.sh/docs/using-fx/acp |
-| `grok-build` | - | https://docs.x.ai/build/overview |
+| `gemini` | - (Gemini CLI auth/env) | https://github.com/google-gemini/gemini-cli/blob/main/docs/get-started/authentication.md |
 | `goose` | - (provider via `goose configure`) | https://block.github.io/goose/docs/guides/acp-clients/ |
+| `grok-build` | - | https://docs.x.ai/build/overview |
 | `iflow` | - | https://github.com/iflow-ai/iflow-cli |
 | `junie` | - (JetBrains account/API key/BYOK) | https://junie.jetbrains.com/docs/parameters.html |
 | `kilocode` | - | https://kilocode.ai/docs/ |
@@ -68,7 +66,9 @@ See [acpx agent docs](https://github.com/openclaw/acpx/tree/main/agents) for wir
 | `mcode` | - (`mcode login`) | https://www.npmjs.com/package/@minimax-ai/code |
 | `mux` | `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `OPENROUTER_API_KEY`, `MUX_SERVER_URL`, `MUX_SERVER_AUTH_TOKEN` | https://mux.coder.com/integrations/acp |
 | `octomind` | `OPENROUTER_API_KEY` (BYOK, optional) | https://github.com/muvon/octomind |
+| `openclaw` | - | https://github.com/openclaw/openclaw |
 | `opencode` | - (OpenCode provider auth/config) | https://opencode.ai/docs/ |
+| `pi` | `PI_ACP_PI_COMMAND` (optional) | https://github.com/badlogic/pi-mono/tree/main/packages/pi-acp |
 | `pool` | - (`pool login`) | https://github.com/poolsideai/pool |
 | `qoder` | `QODER_PERSONAL_ACCESS_TOKEN` | https://docs.qoder.com/cli/acp |
 | `qwen` | - | https://github.com/QwenLM/qwen-code |
