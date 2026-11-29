@@ -4,7 +4,7 @@ author: real-LiHua
 
 inputs:
   agent:
-    description: Agent name for acpx. Defaults to the AGENT environment variable.
+    description: Agent name for acpx. Defaults to the AGENT environment variable, then copilot.
     required: false
     default: ''
   github-token:
@@ -85,11 +85,7 @@ runs:
           exit 0
         fi
 
-        AGENT="${INPUT_AGENT:-${AGENT:-}}"
-        if [ -z "${AGENT}" ]; then
-          echo "::error::Agent is required. Set the 'agent' input or the AGENT environment variable/secret."
-          exit 1
-        fi
+        AGENT="${INPUT_AGENT:-${AGENT:-copilot}}"
 
         if [ -z "${ISSUE_NUMBER:-}" ] || [ -z "${ISSUE_URL:-}" ]; then
           echo "::error::This action requires an issue or pull request event payload."

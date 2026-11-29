@@ -22,7 +22,7 @@ GitHub Action for running [`acpx`](https://github.com/openclaw/acpx) when issues
 
 | Input | Required | Default | Description |
 | --- | --- | --- | --- |
-| `agent` | no | `''` | acpx agent name. If empty, uses `AGENT` env/secret. |
+| `agent` | no | `copilot` | acpx agent name. If empty, uses `AGENT` env/secret, then falls back to `copilot`. |
 | `github-token` | no | `${{ github.token }}` | Token used by `gh issue comment`. |
 | `acpx-version` | no | `latest` | npm version for `acpx`. |
 | `prompt` | no | `''` | Custom prompt. If empty, action builds a default prompt with issue context. |
@@ -32,7 +32,7 @@ GitHub Action for running [`acpx`](https://github.com/openclaw/acpx) when issues
 
 ## Environment / Secrets
 
-- `AGENT`: agent name when `inputs.agent` is not set (can come from secret/var/env).
+- `AGENT`: optional agent name override when `inputs.agent` is not set; defaults to `copilot`.
 - Agent-specific credentials as needed by your chosen acpx agent. Pass them through workflow `env`/secrets.
 - `GITHUB_TOKEN`/`GH_TOKEN`: provided by `github-token` input for issue commenting and `gh` CLI access.
 
