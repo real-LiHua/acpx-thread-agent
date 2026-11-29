@@ -35,6 +35,10 @@ inputs:
     description: Comma- or newline-separated GitHub usernames to ignore.
     required: false
     default: ''
+  whitelist:
+    description: Comma- or newline-separated GitHub usernames allowed to trigger the action. If set, only listed users can trigger it.
+    required: false
+    default: ''
 
 runs:
   using: composite
@@ -76,6 +80,7 @@ runs:
         ACTOR_TYPE: ${{ github.event.sender.type }}
         INPUT_IGNORE_BOTS: ${{ inputs.ignore-bots }}
         INPUT_BLACKLIST: ${{ inputs.blacklist }}
+        INPUT_WHITELIST: ${{ inputs.whitelist }}
       run: |
         set -euo pipefail
 
@@ -90,9 +95,10 @@ runs:
           exit 0
         fi
 
+        NORMALIZED_ACTOR="$(printf '%s' "${ACTOR}" | tr '[:upper:]' '[:lower:]')"
+
         BLACKLIST="${INPUT_BLACKLIST:-}"
         if [ -n "${BLACKLIST}" ]; then
-          NORMALIZED_ACTOR="$(printf '%s' "${ACTOR}" | tr '[:upper:]' '[:lower:]')"
           while IFS= read -r BLOCKED; do
             BLOCKED="$(printf '%s' "${BLOCKED}" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//' | tr '[:upper:]' '[:lower:]')"
             [ -z "${BLOCKED}" ] && continue
@@ -101,6 +107,23 @@ runs:
               exit 0
             fi
           done < <(printf '%s\n' "${BLACKLIST}" | tr ',' '\n')
+        fi
+
+        WHITELIST="${INPUT_WHITELIST:-}"
+        if [ -n "${WHITELIST}" ]; then
+          ALLOWED=false
+          while IFS= read -r USER; do
+            USER="$(printf '%s' "${USER}" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//' | tr '[:upper:]' '[:lower:]')"
+            [ -z "${USER}" ] && continue
+            if [ "${NORMALIZED_ACTOR}" = "${USER}" ]; then
+              ALLOWED=true
+              break
+            fi
+          done < <(printf '%s\n' "${WHITELIST}" | tr ',' '\n')
+          if [ "${ALLOWED}" != "true" ]; then
+            echo "Ignoring event from non-whitelisted user: ${ACTOR}"
+            exit 0
+          fi
         fi
 
         AGENT="${INPUT_AGENT:-${AGENT:-copilot}}"
