@@ -31,6 +31,10 @@ inputs:
     description: Ignore events triggered by bot accounts. github-actions[bot] is always ignored.
     required: false
     default: 'true'
+  blacklist:
+    description: Comma- or newline-separated GitHub usernames to ignore.
+    required: false
+    default: ''
 
 runs:
   using: composite
@@ -71,6 +75,7 @@ runs:
         ACTOR: ${{ github.actor }}
         ACTOR_TYPE: ${{ github.event.sender.type }}
         INPUT_IGNORE_BOTS: ${{ inputs.ignore-bots }}
+        INPUT_BLACKLIST: ${{ inputs.blacklist }}
       run: |
         set -euo pipefail
 
@@ -83,6 +88,19 @@ runs:
         if [ "${IGNORE_BOTS}" = "true" ] && [ "${ACTOR_TYPE}" = "Bot" ]; then
           echo "Ignoring event from bot account: ${ACTOR}"
           exit 0
+        fi
+
+        BLACKLIST="${INPUT_BLACKLIST:-}"
+        if [ -n "${BLACKLIST}" ]; then
+          NORMALIZED_ACTOR="$(printf '%s' "${ACTOR}" | tr '[:upper:]' '[:lower:]')"
+          while IFS= read -r BLOCKED; do
+            BLOCKED="$(printf '%s' "${BLOCKED}" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//' | tr '[:upper:]' '[:lower:]')"
+            [ -z "${BLOCKED}" ] && continue
+            if [ "${NORMALIZED_ACTOR}" = "${BLOCKED}" ]; then
+              echo "Ignoring event from blacklisted user: ${ACTOR}"
+              exit 0
+            fi
+          done < <(printf '%s\n' "${BLACKLIST}" | tr ',' '\n')
         fi
 
         AGENT="${INPUT_AGENT:-${AGENT:-copilot}}"

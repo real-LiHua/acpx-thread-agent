@@ -29,6 +29,7 @@ GitHub Action for running [`acpx`](https://github.com/openclaw/acpx) when issues
 | `acpx-args` | no | `--approve-all --non-interactive-permissions fail --format quiet` | Extra args passed to `acpx` before agent name. |
 | `install-node` | no | `true` | Install Node.js 22 with `actions/setup-node`. |
 | `ignore-bots` | no | `true` | Ignore bot-triggered events; `github-actions[bot]` is always ignored. |
+| `blacklist` | no | `''` | Comma- or newline-separated GitHub usernames to ignore (case-insensitive). |
 
 ## Environment / Secrets
 
@@ -130,5 +131,5 @@ You can override the full prompt with `inputs.prompt`.
 ## Notes
 
 - This action supports issue and pull request thread events (`issues`, `issue_comment`, `pull_request`, `pull_request_review_comment`). It fails fast if thread payload fields are missing.
-- Bot-triggered events are ignored by default (`ignore-bots: true`), and `github-actions[bot]` is always ignored to prevent loops.
+- Bot-triggered events are ignored by default (`ignore-bots: true`), and `github-actions[bot]` is always ignored to prevent loops. Use `blacklist` to ignore specific users (comma- or newline-separated, case-insensitive).
 - `acpx` agent adapters may require separate installation/auth. See [acpx install docs](https://github.com/openclaw/acpx/blob/main/docs/install.md) and agent-specific docs.
