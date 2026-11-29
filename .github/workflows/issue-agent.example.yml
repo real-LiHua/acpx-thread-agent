@@ -22,7 +22,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Run ACPX agent
-        uses: real-LiHua/acpx-action@main
+        uses: real-LiHua/acpx-thread-agent@main
         env:
           # AGENT can be provided as a secret or variable; input.agent takes precedence if set.
           AGENT: ${{ secrets.AGENT }}

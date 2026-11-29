@@ -1,10 +1,10 @@
-# acpx-action
+# acpx-thread-agent
 
 GitHub Action for running [`acpx`](https://github.com/openclaw/acpx) when issues/PRs are opened or commented on, then posting the agent response back to the thread.
 
 ## What it does
 
-- Triggers from external repositories via `uses: real-LiHua/acpx-action@...`
+- Triggers from external repositories via `uses: real-LiHua/acpx-thread-agent@...`
 - Supports `issues`, `issue_comment`, `pull_request`, and `pull_request_review_comment` events
 - Runs `acpx <agent> exec ...` once (no persistent session)
 - Builds a prompt with thread title, body, number, URL, and trigger comment context when present
@@ -105,7 +105,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: real-LiHua/acpx-action@main
+      - uses: real-LiHua/acpx-thread-agent@main
         env:
           AGENT: ${{ secrets.AGENT }}
           # Add agent-specific secrets here, e.g.:
