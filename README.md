@@ -144,7 +144,7 @@ pnpm test
 pnpm build   # regenerates dist/ after changing src/
 ```
 
-Commit the regenerated `dist/` files with source changes; GitHub Actions runs the checked-in bundle directly.
+Commit the regenerated `dist/` files with source changes; GitHub Actions runs the checked-in bundle directly. When `package.json` or `pnpm-lock.yaml` changes on `main`, `.github/workflows/build-dist.yml` rebuilds the bundle and commits `dist/index.cjs` automatically.
 
 ## Notes
 
