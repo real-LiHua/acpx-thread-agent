@@ -32,11 +32,11 @@ inputs:
     required: false
     default: 'true'
   blacklist:
-    description: Comma- or newline-separated GitHub usernames to ignore.
+    description: Comma- or newline-separated GitHub user IDs (numeric id or node_id) to ignore.
     required: false
     default: ''
   whitelist:
-    description: Comma- or newline-separated GitHub usernames allowed to trigger the action. If set, only listed users can trigger it.
+    description: Comma- or newline-separated GitHub user IDs (numeric id or node_id) allowed to trigger the action. If set, only listed IDs can trigger it.
     required: false
     default: ''
 

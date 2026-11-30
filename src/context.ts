@@ -39,6 +39,30 @@ function asString(value: unknown): string {
   return typeof value === 'string' ? value : ''
 }
 
+export interface ActorIdentity {
+  /** GitHub numeric user id (stable across renames). */
+  id: string
+  /** GitHub GraphQL node id, accepted as an alternative to the numeric id. */
+  nodeId: string
+  /** Login name, used only for log messages and the github-actions[bot] guard. */
+  login: string
+  type: string
+}
+
+/** Reads the actor identity from the event payload. */
+export function readActor(): ActorIdentity {
+  const sender = (context.payload as {
+    sender?: { id?: number | string; node_id?: string; login?: string; type?: string }
+  }).sender
+
+  return {
+    id: sender?.id === undefined || sender.id === null ? '' : String(sender.id),
+    nodeId: asString(sender?.node_id),
+    login: process.env.GITHUB_ACTOR || asString(sender?.login),
+    type: asString(sender?.type),
+  }
+}
+
 /** Reads the thread information from the GitHub event payload. */
 export function readThreadEvent(): ThreadEvent {
   const payload = context.payload as EventPayload

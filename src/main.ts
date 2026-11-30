@@ -1,9 +1,8 @@
 import * as core from '@actions/core'
-import { context } from '@actions/github'
 import { removePromptFile, runAcpx, writePromptFile } from './acpx'
 import { splitCommandArgs } from './args'
 import { postComment } from './comment'
-import { readThreadEvent } from './context'
+import { readActor, readThreadEvent } from './context'
 import { getIgnoreReason } from './filters'
 import { getActionInput } from './inputs'
 import { buildDefaultPrompt } from './prompt'
@@ -17,11 +16,8 @@ class AcpxError extends Error {
 }
 
 async function run(): Promise<void> {
-  const actor = process.env.GITHUB_ACTOR ?? ''
-  const sender = context.payload.sender as { type?: string } | undefined
   const ignoreReason = getIgnoreReason({
-    actor,
-    actorType: sender?.type ?? '',
+    actor: readActor(),
     ignoreBots: getActionInput('ignore-bots') || 'true',
     blacklist: getActionInput('blacklist'),
     whitelist: getActionInput('whitelist'),

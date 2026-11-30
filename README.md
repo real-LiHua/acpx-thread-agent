@@ -29,8 +29,10 @@ GitHub Action for running [`acpx`](https://github.com/openclaw/acpx) when issues
 | `acpx-args` | no | `--approve-all --non-interactive-permissions fail --format quiet` | Extra args passed to `acpx` before agent name. |
 | `install-node` | no | `true` | Install Node.js 22 with `actions/setup-node`. |
 | `ignore-bots` | no | `true` | Ignore bot-triggered events; `github-actions[bot]` is always ignored. |
-| `blacklist` | no | `''` | Comma- or newline-separated GitHub usernames to ignore (case-insensitive). |
-| `whitelist` | no | `''` | Comma- or newline-separated GitHub usernames allowed to trigger the action. If set, only listed users can trigger it. |
+| `blacklist` | no | `''` | Comma- or newline-separated GitHub user IDs (numeric `id` or `node_id`) to ignore. |
+| `whitelist` | no | `''` | Comma- or newline-separated GitHub user IDs (numeric `id` or `node_id`) allowed to trigger the action. If set, only listed IDs can trigger it. |
+
+User IDs are used instead of usernames so that renaming an account cannot bypass the filters. Get an ID with `gh api users/<username> --jq .id` (or `.node_id`). Usernames in these inputs are ignored.
 
 ## Environment / Secrets
 
@@ -147,5 +149,5 @@ Commit the regenerated `dist/` files with source changes; GitHub Actions runs th
 ## Notes
 
 - This action supports issue and pull request thread events (`issues`, `issue_comment`, `pull_request`, `pull_request_review_comment`). It fails fast if thread payload fields are missing.
-- Bot-triggered events are ignored by default (`ignore-bots: true`), and `github-actions[bot]` is always ignored to prevent loops. Use `blacklist` to ignore specific users and `whitelist` to allow only specific users (comma- or newline-separated, case-insensitive). If `whitelist` is set, non-listed users are ignored.
+- Bot-triggered events are ignored by default (`ignore-bots: true`), and `github-actions[bot]` is always ignored to prevent loops. Use `blacklist` to ignore specific user IDs and `whitelist` to allow only specific user IDs (comma- or newline-separated numeric `id` or `node_id`). If `whitelist` is set, events from actors without a matching ID are ignored.
 - `acpx` agent adapters may require separate installation/auth. See [acpx install docs](https://github.com/openclaw/acpx/blob/main/docs/install.md) and agent-specific docs.

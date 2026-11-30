@@ -1,17 +1,26 @@
+import type { ActorIdentity } from './context'
+
 export interface ActorFilterOptions {
-  actor: string
-  actorType: string
+  actor: ActorIdentity
   ignoreBots: string
   blacklist: string
   whitelist: string
 }
 
-/** Splits a comma- and/or newline-separated list of usernames. */
-export function parseUserList(value: string): string[] {
+/** Splits a comma- and/or newline-separated list of GitHub user IDs. */
+export function parseIdList(value: string): string[] {
   return value
     .split(/[,\n]/)
-    .map((user) => user.trim().toLowerCase())
+    .map((id) => id.trim())
     .filter(Boolean)
+}
+
+function matchesAnyId(actor: ActorIdentity, ids: string[]): string | undefined {
+  return [actor.id, actor.nodeId].find((id) => id !== '' && ids.includes(id))
+}
+
+function describe(actor: ActorIdentity): string {
+  return actor.id ? `${actor.login} (id: ${actor.id})` : actor.login
 }
 
 /**
@@ -20,25 +29,26 @@ export function parseUserList(value: string): string[] {
  */
 export function getIgnoreReason({
   actor,
-  actorType,
   ignoreBots,
   blacklist,
   whitelist,
 }: ActorFilterOptions): string | null {
-  const normalizedActor = actor.toLowerCase()
-
-  if (normalizedActor === 'github-actions[bot]') {
+  if (actor.login.toLowerCase() === 'github-actions[bot]') {
     return 'github-actions[bot]'
   }
-  if (ignoreBots === 'true' && actorType.toLowerCase() === 'bot') {
-    return `bot account: ${actor}`
+  if (ignoreBots === 'true' && actor.type.toLowerCase() === 'bot') {
+    return `bot account: ${describe(actor)}`
   }
-  if (parseUserList(blacklist).includes(normalizedActor)) {
-    return `blacklisted user: ${actor}`
+
+  const blockedId = matchesAnyId(actor, parseIdList(blacklist))
+  if (blockedId) {
+    return `blacklisted user ID: ${describe(actor)}`
   }
-  const allowedUsers = parseUserList(whitelist)
-  if (allowedUsers.length > 0 && !allowedUsers.includes(normalizedActor)) {
-    return `non-whitelisted user: ${actor}`
+
+  const allowedIds = parseIdList(whitelist)
+  if (allowedIds.length > 0 && !matchesAnyId(actor, allowedIds)) {
+    return `non-whitelisted user ID: ${describe(actor)}`
   }
+
   return null
 }
