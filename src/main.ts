@@ -1,7 +1,7 @@
 import * as core from '@actions/core'
 import { removePromptFile, runAcpx, writePromptFile } from './acpx'
 import { splitCommandArgs } from './args'
-import { postComment } from './comment'
+import { hasBotCommentSince, postComment } from './comment'
 import { readActor, readThreadEvent } from './context'
 import { getIgnoreReason } from './filters'
 import { getActionInput } from './inputs'
@@ -42,6 +42,7 @@ async function run(): Promise<void> {
     }
 
     core.info(`Running acpx with agent "${agent}".`)
+    const acpxStartedAt = new Date()
     const result = await runAcpx(agent, extraArgs, hasCustomPrompt ? customPrompt : '', promptFile)
     const output = /\S/.test(result.output)
       ? result.output
@@ -58,6 +59,11 @@ async function run(): Promise<void> {
       ].join('\n')
       await postComment(token, event.repository, event.issueNumber, body)
       throw new AcpxError(result.exitCode)
+    }
+
+    if (await hasBotCommentSince(token, event.repository, event.issueNumber, acpxStartedAt)) {
+      core.info(`Agent already commented on #${event.issueNumber}; skipping duplicate response.`)
+      return
     }
 
     await postComment(token, event.repository, event.issueNumber, output)

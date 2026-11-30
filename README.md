@@ -8,8 +8,8 @@ GitHub Action for running [`acpx`](https://github.com/openclaw/acpx) when issues
 - Supports `issues`, `issue_comment`, `pull_request`, and `pull_request_review_comment` events
 - Runs `acpx <agent> exec ...` once (no persistent session)
 - Builds a prompt with thread title, body, number, URL, and trigger comment context when present
-- Posts the agent output back as an issue/PR comment
-- Lets the agent use `gh` for additional context (it runs in the checked-out repo with `GH_TOKEN`)
+- Posts the agent output back as an issue/PR comment (the agent is told not to post comments itself; a dedupe check skips the action's comment if a bot comment already appeared on the thread during the run)
+- Lets the agent use `gh` for reading additional context (it runs in the checked-out repo with `GH_TOKEN`)
 
 ## Requirements
 
@@ -127,7 +127,7 @@ When `prompt` is not provided, the action builds a structured Markdown prompt wi
 - **Context**: repository, event, thread number/title, and URL
 - **Thread body**: issue/PR body (or `(no body)`)
 - **Trigger comment**: comment URL/body when the event came from a comment or review
-- **Instructions**: use `gh`/repo context as needed; if code changes are needed, work on a new branch and open a PR (never commit/push directly to main/master/default branch); be accurate and specific, avoid fabrication, and return GitHub-flavored Markdown suitable for posting directly as a thread comment; when the response is not Markdown, links must be followed by a space separating them from other content
+- **Instructions**: use `gh`/repo context as needed but never create comments yourself (the action posts the final message); if code changes are needed, work on a new branch and open a PR (never commit/push directly to main/master/default branch); be accurate and specific, avoid fabrication, and return the complete answer as GitHub-flavored Markdown suitable for posting directly as a thread comment; when the response is not Markdown, links must be followed by a space separating them from other content
 
 You can override the full prompt with `inputs.prompt`.
 
@@ -150,4 +150,5 @@ Commit the regenerated `dist/` files with source changes; GitHub Actions runs th
 
 - This action supports issue and pull request thread events (`issues`, `issue_comment`, `pull_request`, `pull_request_review_comment`). It fails fast if thread payload fields are missing.
 - Bot-triggered events are ignored by default (`ignore-bots: true`), and `github-actions[bot]` is always ignored to prevent loops. Use `blacklist` to ignore specific user IDs and `whitelist` to allow only specific user IDs (comma- or newline-separated numeric `id` or `node_id`). If `whitelist` is set, events from actors without a matching ID are ignored.
+- To avoid two similar replies, the default prompt tells the agent not to create comments via `gh`/API, and the action skips posting if a bot comment was added to the thread while acpx was running. If you use a custom `prompt`, keep the same instruction or the dedupe check is the only guard.
 - `acpx` agent adapters may require separate installation/auth. See [acpx install docs](https://github.com/openclaw/acpx/blob/main/docs/install.md) and agent-specific docs.
