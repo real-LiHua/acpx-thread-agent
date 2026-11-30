@@ -19,7 +19,7 @@ jobs:
   acpx:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Run ACPX agent
         uses: real-LiHua/acpx-thread-agent@main
