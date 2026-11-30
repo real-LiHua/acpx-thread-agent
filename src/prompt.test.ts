@@ -23,6 +23,7 @@ test('builds a prompt with issue context and instructions', () => {
   assert.match(prompt, /- Issue: #42 — Fix the bug/)
   assert.match(prompt, /## Issue body\nSomething is broken/)
   assert.match(prompt, /## Instructions/)
+  assert.match(prompt, /If the response is not Markdown, every link must be followed by a space/)
   assert.doesNotMatch(prompt, /Trigger comment/)
 })
 

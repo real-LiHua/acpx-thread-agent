@@ -127,7 +127,7 @@ When `prompt` is not provided, the action builds a structured Markdown prompt wi
 - **Context**: repository, event, thread number/title, and URL
 - **Thread body**: issue/PR body (or `(no body)`)
 - **Trigger comment**: comment URL/body when the event came from a comment or review
-- **Instructions**: use `gh`/repo context as needed; if code changes are needed, work on a new branch and open a PR (never commit/push directly to main/master/default branch); be accurate and specific, avoid fabrication, and return GitHub-flavored Markdown suitable for posting directly as a thread comment
+- **Instructions**: use `gh`/repo context as needed; if code changes are needed, work on a new branch and open a PR (never commit/push directly to main/master/default branch); be accurate and specific, avoid fabrication, and return GitHub-flavored Markdown suitable for posting directly as a thread comment; when the response is not Markdown, links must be followed by a space separating them from other content
 
 You can override the full prompt with `inputs.prompt`.
 

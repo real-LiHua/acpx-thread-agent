@@ -45,6 +45,7 @@ export function buildDefaultPrompt(event: ThreadEvent): string {
     '- For questions or requests, provide a clear, actionable answer.',
     '- For PR feedback, address the requested point directly and reference files, lines, or commands when relevant.',
     `- Write the response as GitHub-flavored Markdown suitable for posting directly as a ${threadKind} comment.`,
+    '- If the response is not Markdown, every link must be followed by a space that separates it from any other content (such as punctuation or adjacent text).',
     '- Be helpful and concise; avoid unnecessary filler.',
   )
 
