@@ -6,6 +6,7 @@ on:
     paths:
       - package.json
       - pnpm-lock.yaml
+      - src/**
   workflow_dispatch:
 
 permissions:
