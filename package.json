@@ -1,0 +1,23 @@
+{
+  "name": "acpx-thread-agent",
+  "version": "1.0.0",
+  "private": true,
+  "description": "GitHub Action that runs acpx against issue/PR threads and posts the response back.",
+  "packageManager": "pnpm@12.23.0",
+  "scripts": {
+    "build": "esbuild src/main.ts --bundle --platform=node --target=node22 --format=cjs --minify --outfile=dist/index.cjs",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test src/*.test.ts"
+  },
+  "dependencies": {
+    "@actions/core": "^3.0.1",
+    "@actions/exec": "^3.0.0",
+    "@actions/github": "^9.1.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}

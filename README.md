@@ -129,6 +129,21 @@ When `prompt` is not provided, the action builds a structured Markdown prompt wi
 
 You can override the full prompt with `inputs.prompt`.
 
+## Development
+
+The action logic is written in TypeScript under `src/` and bundled into `dist/index.cjs` with [esbuild](https://esbuild.github.io/). The composite `action.yml` handles Node.js/acpx installation and executes the bundle.
+
+Dependencies are managed with [pnpm](https://pnpm.io/):
+
+```bash
+pnpm install
+pnpm typecheck
+pnpm test
+pnpm build   # regenerates dist/ after changing src/
+```
+
+Commit the regenerated `dist/` files with source changes; GitHub Actions runs the checked-in bundle directly.
+
 ## Notes
 
 - This action supports issue and pull request thread events (`issues`, `issue_comment`, `pull_request`, `pull_request_review_comment`). It fails fast if thread payload fields are missing.
