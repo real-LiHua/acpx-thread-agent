@@ -3,7 +3,7 @@ import { removePromptFile, runAcpx, writePromptFile } from './acpx'
 import { splitCommandArgs } from './args'
 import { hasBotCommentSince, postComment } from './comment'
 import { readActor, readThreadEvent } from './context'
-import { getIgnoreReason } from './filters'
+import { getIgnoreReason, isDependabotCommandsComment } from './filters'
 import { getActionInput } from './inputs'
 import { buildDefaultPrompt } from './prompt'
 
@@ -29,6 +29,12 @@ async function run(): Promise<void> {
   }
 
   const event = readThreadEvent()
+
+  if (isDependabotCommandsComment(event.commentBody)) {
+    core.info(`Ignoring Dependabot commands comment on #${event.issueNumber}.`)
+    return
+  }
+
   const agent = getActionInput('agent') || process.env.AGENT || 'copilot'
   const customPrompt = getActionInput('prompt', { trimWhitespace: false })
   const extraArgs = splitCommandArgs(getActionInput('acpx-args') || DEFAULT_ACPX_ARGS)
